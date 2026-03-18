@@ -1,0 +1,12 @@
+{
+  "name": "themed-travel-app",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@prisma/client": "^7.5.0",
+    "@types/bcryptjs": "^2.4.6",
+    "bcryptjs": "^3.0.3",
+    "next-auth": "^4.24.13",
+    "prisma": "^7.5.0"
+  }
+}

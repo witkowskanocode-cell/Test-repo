@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  name      String
+  role      Role      @default(USER)
+  company   Company?
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+}
+
+enum Role {
+  USER
+  COMPANY
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  name        String
+  slug        String   @unique
+  description String
+  logoUrl     String?
+  coverUrl    String?
+  website     String?
+  phone       String?
+  email       String
+  location    String
+  categories  String
+  trips       Trip[]
+  createdAt   DateTime @default(now())
+}
+
+model Trip {
+  id              String     @id @default(cuid())
+  companyId       String
+  company         Company    @relation(fields: [companyId], references: [id])
+  title           String
+  slug            String     @unique
+  description     String
+  category        String
+  location        String
+  country         String
+  imageUrl        String?
+  galleryUrls     String?
+  startDate       DateTime
+  endDate         DateTime
+  price           Float
+  depositPercent  Int        @default(30)
+  maxParticipants Int
+  currentBookings Int        @default(0)
+  targetGroup     String
+  program         String
+  includes        String?
+  excludes        String?
+  difficulty      String     @default("all")
+  status          TripStatus @default(ACTIVE)
+  bookings        Booking[]
+  createdAt       DateTime   @default(now())
+}
+
+enum TripStatus {
+  ACTIVE
+  CANCELLED
+  COMPLETED
+  DRAFT
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  tripId        String
+  trip          Trip          @relation(fields: [tripId], references: [id])
+  participants  Int           @default(1)
+  totalAmount   Float
+  depositAmount Float
+  depositPaid   Boolean       @default(false)
+  remainingPaid Boolean       @default(false)
+  status        BookingStatus @default(PENDING)
+  notes         String?
+  createdAt     DateTime      @default(now())
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
